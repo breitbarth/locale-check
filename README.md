@@ -79,6 +79,12 @@ A pointer that is invalid or absent from the source exits 2. A missing
 or mistyped parent in the translation is reported once, even when two
 selected keys share that parent.
 
+Use `--allow-extra` when a regional translation adds its own keys. It skips
+target-only keys at any depth in both terminal and JSON output. Missing source
+keys and other translation problems still fail the check.
+
+    locale-check source.json target.json --allow-extra --json
+
 ## Interpret results
 
 | Exit code | Meaning |
