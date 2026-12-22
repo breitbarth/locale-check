@@ -7,7 +7,7 @@
 Want to see the error before setting up a fork?
 [Read the example and its output](examples/first-check.ipynb) or
 [try it in Colab](https://colab.research.google.com/github/volkan-creator/locale-check/blob/main/examples/first-check.ipynb).
-The notebook runs version 0.2.1. To test your own changes, use the steps below.
+The notebook runs version 0.3.1. To test your own changes, use the steps below.
 
 Fork the repository on GitHub, clone your fork and open the project folder.
 Use Python 3.10 or newer. Core tests use only the standard library. To run the full suite, use Python

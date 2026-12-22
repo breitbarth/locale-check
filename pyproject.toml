@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "volkan-locale-check"
-version = "0.3.0"
+name = "locale-check"
+version = "0.3.1"
 description = "Check JSON, YAML and TOML translations, HTML, links and ICU arguments offline"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,6 +21,7 @@ all = ["PyYAML>=6.0.2,<7", "icu-messageformat-parser==0.2.0"]
 locale-check = "locale_check:main"
 
 [project.urls]
+Marketplace = "https://github.com/marketplace/actions/locale-check-for-translations"
 Repository = "https://github.com/volkan-creator/locale-check"
 Issues = "https://github.com/volkan-creator/locale-check/issues"
 

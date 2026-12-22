@@ -3,7 +3,7 @@ description: Check translation keys, placeholders, HTML, links and ICU arguments
 branding:
   icon: globe
   color: blue
-author: volkan-creator
+author: Locale Check contributors
 inputs:
   source:
     description: Reference catalog

@@ -16,7 +16,7 @@ jobs:
           python-version: '3.12'
       - run: |
           python -m pip install build twine ".[all]"
-          python -c 'import os, importlib.metadata as m, yaml, icu_messageformat_parser; assert "v" + m.version("volkan-locale-check") == os.environ["GITHUB_REF_NAME"]'
+          python -c 'import os, importlib.metadata as m, yaml, icu_messageformat_parser; assert "v" + m.version("locale-check") == os.environ["GITHUB_REF_NAME"]'
           python -m unittest -v
           python -m build
           python -m twine check --strict dist/*
