@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "volkan-locale-check"
+version = "0.2.0"
+description = "Check JSON translation keys and placeholders offline"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+locale-check = "locale_check:main"
+
+[project.urls]
+Repository = "https://github.com/volkan-creator/locale-check"
+Issues = "https://github.com/volkan-creator/locale-check/issues"
+
+[tool.setuptools]
+py-modules = ["locale_check"]

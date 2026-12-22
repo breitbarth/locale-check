@@ -1,0 +1,35 @@
+name: Report a translation check problem
+description: Show a missed issue, false positive or input that fails to load.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Use small invented examples. Reports are public. Remove customer data and private text.
+  - type: textarea
+    id: source
+    attributes:
+      label: Source JSON
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: target
+    attributes:
+      label: Target JSON
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Which command or workflow did you run?
+      description: Include the tool version or commit and your Python version if known.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Include the actual output, expected output and placeholder format.
+    validations:
+      required: true
