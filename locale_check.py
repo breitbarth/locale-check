@@ -103,6 +103,8 @@ def main(argv=None):
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--allow-extra", action="store_true",
+                        help="ignore keys found only in the target at any depth")
     parser.add_argument("--under", action="append", default=[], metavar="POINTER",
                         help="check this source JSON Pointer and report missing "
                              "or mistyped parents too (repeatable)")
@@ -120,7 +122,8 @@ def main(argv=None):
         print(f"{args.source}: {error}", file=sys.stderr)
         return 2
     findings = [item for item in compare(*catalogs)
-                if under(item["path"], args.under)]
+                if under(item["path"], args.under)
+                and not (args.allow_extra and item["issue"] == "extra")]
     if args.json:
         print(json.dumps(findings, indent=2))
     else:

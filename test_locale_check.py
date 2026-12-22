@@ -35,6 +35,30 @@ class Tests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     read(path)
 
+    def test_allow_extra(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "en.json"
+            target = Path(folder) / "target.json"
+            source.write_text('{"cart":{"title":"Cart"}}', encoding="utf8")
+
+            def run(*args):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = main([str(source), str(target), "--json", *args])
+                return code, json.loads(output.getvalue())
+
+            target.write_text('{"cart":{"title":"Cart","new":"New"},"sale":"Sale"}',
+                              encoding="utf8")
+            code, findings = run()
+            self.assertEqual(code, 1)
+            self.assertEqual({item["path"] for item in findings}, {"/cart/new", "/sale"})
+            self.assertEqual(run("--allow-extra"), (0, []))
+
+            target.write_text('{"cart":{"new":"New"},"sale":"Sale"}', encoding="utf8")
+            code, findings = run("--allow-extra", "--under", "/cart")
+            self.assertEqual(code, 1)
+            self.assertEqual(findings, [{"path": "/cart/title", "issue": "missing"}])
+
     def test_under(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "en.json"
