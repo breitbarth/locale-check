@@ -16,9 +16,25 @@ A speaker of the language still needs to review meaning and tone.
 All comparisons run offline. No translation text is uploaded and URLs are
 never fetched. Install optional parsers once before disconnecting.
 
+## Quick start
+
+Install from [PyPI](https://pypi.org/project/volkan-locale-check/) in a virtual
+environment. Replace the two paths with your reference and translated files.
+
+    python -m pip install volkan-locale-check
+    locale-check locales/en.json locales/fr.json --html --links
+
+For YAML and ICU together on Python 3.12+, use
+`python -m pip install "volkan-locale-check[all]"`.
+The installed command is `locale-check`.
+
+For pull requests, find the action on
+[GitHub Marketplace](https://github.com/marketplace/actions/locale-check-for-translations)
+or [copy the workflow below](#check-translations-in-pull-requests).
+
 ## Try it
 
-[Explore a broken checkout menu](examples/first-check.ipynb) with saved
+[Explore a broken checkout menu](https://github.com/volkan-creator/locale-check/blob/main/examples/first-check.ipynb) with saved
 results on GitHub, or [run the example in Colab](https://colab.research.google.com/github/volkan-creator/locale-check/blob/main/examples/first-check.ipynb).
 Use the local command below for private catalogs.
 
@@ -42,7 +58,7 @@ Compare the corrected catalog. The result is an empty JSON array.
 
     python locale_check.py examples/en.json examples/corrected.json --json
 
-## Install the command
+## Install from source
 
 In a virtual environment, run the following command from the source directory.
 
@@ -167,9 +183,9 @@ findings with a speaker of the language.
 
 ## Contribute
 
-[Try five translation errors in one example](CONTRIBUTING.md) · [Ask a question](https://github.com/volkan-creator/locale-check/discussions/12)
+[Try five translation errors in one example](https://github.com/volkan-creator/locale-check/blob/main/CONTRIBUTING.md) · [Ask a question](https://github.com/volkan-creator/locale-check/discussions/12)
 
 [Report a false positive](https://github.com/volkan-creator/locale-check/issues/new?template=translation-check.yml)
 with an invented example, or [choose a starter issue](https://github.com/volkan-creator/locale-check/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
-The [contributor guide](CONTRIBUTING.md) explains how to reproduce a bug
+The [contributor guide](https://github.com/volkan-creator/locale-check/blob/main/CONTRIBUTING.md) explains how to reproduce a bug
 and run the tests. MIT licensed.
