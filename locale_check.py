@@ -76,8 +76,10 @@ def validate_pointers(source, pointers):
 
 
 def under(path, pointers):
+    # A validated source path can be blocked by a missing or mistyped parent.
     return not pointers or any(
         not pointer or path == pointer or path.startswith(pointer + "/")
+        or pointer.startswith(path + "/")
         for pointer in pointers)
 
 
@@ -87,8 +89,8 @@ def main(argv=None):
     parser.add_argument("target", type=Path)
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--under", action="append", default=[], metavar="POINTER",
-                        help="only report findings at or below this JSON Pointer "
-                             "in the source catalog (repeatable)")
+                        help="check this source JSON Pointer and report missing "
+                             "or mistyped parents too (repeatable)")
     args = parser.parse_args(argv)
     catalogs = []
     for path in (args.source, args.target):

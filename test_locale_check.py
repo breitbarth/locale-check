@@ -67,6 +67,21 @@ class Tests(unittest.TestCase):
                 self.assertEqual(code, 2, pointer)
                 self.assertIn(pointer, error)
 
+    def test_under_blocked_by_parent(self):
+        source = Path(__file__).parent / "examples" / "en.json"
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "target.json"
+            for data, issue in [({}, "missing"), ({"cart": "Cart"}, "type")]:
+                with self.subTest(issue=issue):
+                    target.write_text(json.dumps(data), encoding="utf8")
+                    output = io.StringIO()
+                    with contextlib.redirect_stdout(output):
+                        code = main([str(source), str(target), "--json",
+                                     "--under", "/cart/label", "--under", "/cart/pay"])
+                    self.assertEqual(code, 1)
+                    self.assertEqual(json.loads(output.getvalue()),
+                                     [{"path": "/cart", "issue": issue}])
+
     def test_cli(self):
         examples = Path(__file__).parent / "examples"
         for name, code in [("tr", 0), ("broken", 1), ("absent", 2)]:

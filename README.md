@@ -15,7 +15,8 @@ The second prints an empty JSON array. Replace the paths with your reference
 and translated files to check your app. Use --json for machine-readable results. Repeat
 `--under POINTER` to report only findings at or below JSON Pointer subtrees of
 the source catalog (for example `--under /cart`); an invalid pointer or one
-absent from the source exits 2 instead of silently passing.
+absent from the source exits 2 instead of silently passing. If a target parent
+is missing or has the wrong type, the report includes that parent once.
 
 ## Input and results
 
