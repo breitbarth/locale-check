@@ -35,6 +35,53 @@ class Tests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     read(path)
 
+    def test_under(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "en.json"
+            target = Path(folder) / "tr.json"
+            source.write_text(json.dumps({
+                "cart": {"title": "Cart", "empty": "Empty"},
+                "cartoon": "Toon", "a/b": {"~key": "Hi"}, "leaf": "Leaf"}),
+                encoding="utf8")
+            target.write_text(json.dumps({
+                "cart": {"title": " ", "empty": " "}, "cartoon": " ",
+                "a/b": {"~key": " "}, "leaf": " "}), encoding="utf8")
+
+            def run(*args):
+                output, error = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(output), contextlib.redirect_stderr(error):
+                    code = main([str(source), str(target), "--json", *args])
+                return code, output.getvalue(), error.getvalue()
+
+            code, output, _ = run("--under", "/cart")
+            self.assertEqual(code, 1)
+            self.assertEqual({item["path"] for item in json.loads(output)},
+                             {"/cart/title", "/cart/empty"})
+            code, output, _ = run("--under", "/leaf", "--under", "/a~1b/~0key")
+            self.assertEqual({item["path"] for item in json.loads(output)},
+                             {"/leaf", "/a~1b/~0key"})
+            code, output, _ = run("--under", "")
+            self.assertEqual(len(json.loads(output)), 5)
+            for pointer in ("cart", "/cart~2", "/nope", "/cart/title/x"):
+                code, _, error = run("--under", pointer)
+                self.assertEqual(code, 2, pointer)
+                self.assertIn(pointer, error)
+
+    def test_under_blocked_by_parent(self):
+        source = Path(__file__).parent / "examples" / "en.json"
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "target.json"
+            for data, issue in [({}, "missing"), ({"cart": "Cart"}, "type")]:
+                with self.subTest(issue=issue):
+                    target.write_text(json.dumps(data), encoding="utf8")
+                    output = io.StringIO()
+                    with contextlib.redirect_stdout(output):
+                        code = main([str(source), str(target), "--json",
+                                     "--under", "/cart/label", "--under", "/cart/pay"])
+                    self.assertEqual(code, 1)
+                    self.assertEqual(json.loads(output.getvalue()),
+                                     [{"path": "/cart", "issue": issue}])
+
     def test_cli(self):
         examples = Path(__file__).parent / "examples"
         for name, code in [("tr", 0), ("broken", 1), ("absent", 2)]:

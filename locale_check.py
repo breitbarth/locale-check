@@ -61,11 +61,36 @@ def compare(source, target, pointer=""):
                            unexpected=sorted((after-before).elements()))
 
 
+def validate_pointers(source, pointers):
+    for pointer in pointers:
+        if pointer and not pointer.startswith("/"):
+            raise ValueError(f"invalid JSON Pointer {pointer!r}")
+        node = source
+        for raw in pointer.split("/")[1:] if pointer else []:
+            if re.search(r"~(?![01])", raw):
+                raise ValueError(f"invalid JSON Pointer {pointer!r}")
+            key = raw.replace("~1", "/").replace("~0", "~")
+            if not isinstance(node, dict) or key not in node:
+                raise ValueError(f"JSON Pointer {pointer!r} not found in source")
+            node = node[key]
+
+
+def under(path, pointers):
+    # A validated source path can be blocked by a missing or mistyped parent.
+    return not pointers or any(
+        not pointer or path == pointer or path.startswith(pointer + "/")
+        or pointer.startswith(path + "/")
+        for pointer in pointers)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--under", action="append", default=[], metavar="POINTER",
+                        help="check this source JSON Pointer and report missing "
+                             "or mistyped parents too (repeatable)")
     args = parser.parse_args(argv)
     catalogs = []
     for path in (args.source, args.target):
@@ -74,7 +99,13 @@ def main(argv=None):
         except (OSError, ValueError, RecursionError) as error:
             print(f"{path}: {error}", file=sys.stderr)
             return 2
-    findings = list(compare(*catalogs))
+    try:
+        validate_pointers(catalogs[0], args.under)
+    except ValueError as error:
+        print(f"{args.source}: {error}", file=sys.stderr)
+        return 2
+    findings = [item for item in compare(*catalogs)
+                if under(item["path"], args.under)]
     if args.json:
         print(json.dumps(findings, indent=2))
     else:
