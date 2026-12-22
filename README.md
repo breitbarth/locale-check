@@ -11,7 +11,10 @@ From this directory, try the broken Turkish example and then the corrected one.
 
 The first command reports a missing {0} in /cart/label and a blank /cart/pay.
 The second prints an empty JSON array. Replace the paths with your reference
-and translated files to check your app. Use --json for machine-readable results.
+and translated files to check your app. Use --json for machine-readable results. Repeat
+`--under POINTER` to report only findings at or below JSON Pointer subtrees of
+the source catalog (for example `--under /cart`); an invalid pointer or one
+absent from the source exits 2 instead of silently passing.
 
 ## Input and results
 
