@@ -18,16 +18,17 @@ never fetched. Install optional parsers once before disconnecting.
 
 ## Quick start
 
-Install from [PyPI](https://pypi.org/project/locale-check/) in a virtual
-environment. Replace the two paths with your reference and translated files.
+Download the [Locale Check wheel](https://github.com/volkan-creator/locale-check/releases/download/v0.3.1/locale_check-0.3.1-py3-none-any.whl).
+In a fresh virtual environment, run these commands from the download directory.
+Replace the example paths with your reference and translated files.
 
-    python -m pip install locale-check
+    python -m pip install ./locale_check-0.3.1-py3-none-any.whl
     locale-check locales/en.json locales/fr.json --html --links
 
 For YAML and ICU together on Python 3.12+, use
-`python -m pip install "locale-check[all]"`.
-The installed command is `locale-check`. If you used the earlier distribution,
-start with a fresh virtual environment to avoid conflicting command files.
+`python -m pip install "./locale_check-0.3.1-py3-none-any.whl[all]"`.
+The [previous PyPI release](https://pypi.org/project/volkan-locale-check/0.3.0/)
+uses the same command and module. Install only one distribution per environment.
 
 For pull requests, find the action on
 [GitHub Marketplace](https://github.com/marketplace/actions/locale-check-for-translations)
