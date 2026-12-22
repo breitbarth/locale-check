@@ -8,6 +8,10 @@ dependencies.
 
 ## Try it
 
+[Explore a broken checkout menu](examples/first-check.ipynb) with saved
+results on GitHub, or [run the example in Colab](https://colab.research.google.com/github/volkan-creator/locale-check/blob/main/examples/first-check.ipynb).
+Use the local command below for private catalogs.
+
 Download and extract the [source archive](https://github.com/volkan-creator/locale-check/releases/latest).
 From that directory, run the intentionally broken sample.
 

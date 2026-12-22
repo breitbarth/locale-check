@@ -4,6 +4,11 @@
 
 ## Start with a failing example
 
+Want to see the error before setting up a fork?
+[Read the example and its output](examples/first-check.ipynb) or
+[try it in Colab](https://colab.research.google.com/github/volkan-creator/locale-check/blob/main/examples/first-check.ipynb).
+The notebook runs version 0.2.1. To test your own changes, use the steps below.
+
 Fork the repository on GitHub, clone your fork and open the project folder.
 Use Python 3.10 or newer. The script and tests need only the standard library.
 On Windows you can substitute `py` for `python`.
