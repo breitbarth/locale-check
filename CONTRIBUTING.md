@@ -10,7 +10,8 @@ Want to see the error before setting up a fork?
 The notebook runs version 0.2.1. To test your own changes, use the steps below.
 
 Fork the repository on GitHub, clone your fork and open the project folder.
-Use Python 3.10 or newer. The script and tests need only the standard library.
+Use Python 3.10 or newer. Core tests use only the standard library. To run the full suite, use Python
+3.12+ and install optional parsers with `python -m pip install ".[all]"`.
 On Windows you can substitute `py` for `python`.
 
     python -m unittest -v
@@ -29,9 +30,7 @@ you plan to test. These are starting points in the example above.
 
 | Problem | Where to start in locale_check.py | What to check |
 | --- | --- | --- |
-| [Readable paths](https://github.com/volkan-creator/locale-check/issues/1) | Terminal formatting in main | Can you read the key `pay💳` without losing escapes for newlines? |
 | [Type errors](https://github.com/volkan-creator/locale-check/issues/2) | The type branch in compare | The menu expects an object. The account expects a string. |
-| [Regional keys](https://github.com/volkan-creator/locale-check/issues/3) | Selection of findings in main | Can you ignore the bank key and still see the other four problems? |
 | [Summary counts](https://github.com/volkan-creator/locale-check/issues/4) | The summary in main | Do the two type mismatches count twice and drop to one under /checkout? |
 
 For a translation problem, [report a case](https://github.com/volkan-creator/locale-check/issues/new?template=translation-check.yml)
@@ -43,7 +42,7 @@ or a change to default behavior, discuss the design first.
 
 1. Create a branch in your fork. Add a regression test to test_locale_check.py
    and confirm it reproduces the problem before changing the code.
-2. Keep the CLI offline and dependency-free. Run `python -m unittest -v`
+2. Keep comparisons offline and the default JSON workflow dependency-free. Run `python -m unittest -v`
    again. Document new options in README.md and verify both text and JSON.
 3. Open a pull request against main. Link the issue, include before and after
    output, and describe any limitations. Keep unrelated formatting changes
@@ -51,5 +50,6 @@ or a change to default behavior, discuss the design first.
 
 The [first community PR](https://github.com/volkan-creator/locale-check/pull/11)
 shows how a small test, a command example and a focused feature fit together.
+If you use AI assistance, describe what you checked yourself. You are responsible for the change.
 If you get stuck, share your command and the unexpected result in the
 [discussion](https://github.com/volkan-creator/locale-check/discussions/12).

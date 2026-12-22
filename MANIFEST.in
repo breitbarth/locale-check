@@ -1,0 +1,2 @@
+include action.yml CONTRIBUTING.md test_locale_check.py test_review.py
+recursive-include examples *.json *.yaml *.toml *.ipynb

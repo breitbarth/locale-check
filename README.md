@@ -2,9 +2,19 @@
 
 [![Tests](https://github.com/volkan-creator/locale-check/actions/workflows/tests.yml/badge.svg)](https://github.com/volkan-creator/locale-check/actions/workflows/tests.yml)
 
-Catch missing keys, blank translations and mismatched placeholders before
-shipping JSON translations. Runs offline with Python 3.10+ and no runtime
-dependencies.
+Check translated messages before they reach users. Run the same checks on
+human or machine translations. Locale Check reports structural mistakes.
+A speaker of the language still needs to review meaning and tone.
+
+| Catalog or check | Requirements |
+| --- | --- |
+| JSON, simple placeholders, HTML and links | Python 3.10+, standard library |
+| TOML | Python 3.11+, standard library |
+| YAML | Python 3.10+ with the `yaml` extra |
+| ICU MessageFormat | Python 3.12+ with the `icu` extra on supported platforms |
+
+All comparisons run offline. No translation text is uploaded and URLs are
+never fetched. Install optional parsers once before disconnecting.
 
 ## Try it
 
@@ -42,6 +52,46 @@ In a virtual environment, run the following command from the source directory.
 Alternatively, install the wheel from the [release page](https://github.com/volkan-creator/locale-check/releases/latest)
 with pip. The standalone Python file works without installation.
 
+## Review a translated checkout
+
+Install both optional parsers from the extracted source with Python 3.12+
+on a platform supported by [the ICU parser](https://pypi.org/project/icu-messageformat-parser/).
+For just one parser, use `.[yaml]` or `.[icu]`.
+
+    python -m pip install ".[all]"
+    locale-check examples/rich/source.yaml examples/rich/broken.json --icu --html --links
+
+Expected output (exit 1)
+
+    icu-syntax "/checkout/cart" (target)
+    html-tags "/checkout/help"
+    links "/checkout/help"
+    3 finding(s)
+
+The translation lost its fallback plural, changed emphasis and redirected
+the help link. Check the corrected TOML version to see a clean report.
+
+    locale-check examples/rich/source.yaml examples/rich/corrected.toml --icu --html --links --json
+
+### Choosing checks
+
+- `--html` checks explicit tag balance and counts tags by ancestor path.
+  Siblings can move. Use well-formed fragments with explicit closing tags.
+  Optional end tags may produce warnings. This is a comparison, not an HTML sanitizer.
+- `--links` compares the inventory of decoded `href` and `src` values by tag
+  and simple HTTP(S) URLs in visible text. It ignores order and trims common
+  trailing punctuation on bare URLs. Review intentionally localized URLs.
+  It does not test reachability or associate URLs with their link labels.
+- `--icu` replaces the simple placeholder matcher with the FormatJS parser.
+  Checks include syntax, required `other`, variable names, argument types,
+  select labels, offsets, explicit numeric cases and occurrences of `#`.
+  Plural categories may vary. A new category is compared against the reference
+  fallback. Language-specific plural rules and formatting styles are not checked.
+  Use separate runs for ICU and double-brace template catalogs.
+- These checks apply to matched, nonblank translations. An empty translation
+  of nonempty text produces one `blank` finding. A syntax or tag balance finding
+  includes a `side` field in JSON. Reports omit link destinations.
+
 ## Check translations in pull requests
 
 Save this workflow in .github/workflows/translations.yml in your project.
@@ -63,11 +113,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: volkan-creator/locale-check@v0.2.1
+      - uses: volkan-creator/locale-check@v0.3.0
         with:
           source: locales/en.json
           target: locales/target.json
 ```
+
+The action accepts `html`, `links`, `icu` and `allow-extra` as optional
+`'true'` or `'false'` inputs (all default to false). For YAML or ICU,
+install the needed parsers on the runner after setup-python and before the
+action. The action uses isolated Python, so use the setup-python interpreter
+rather than a user-site install.
+
+    - run: python -m pip install "PyYAML>=6.0.2,<7" "icu-messageformat-parser==0.2.0"
 
 To check a single section, add `under: /cart` below `target` with the same
 indentation. The command line also accepts multiple sections.
@@ -93,13 +151,17 @@ keys and other translation problems still fail the check.
 | 1 | Review the reported keys |
 | 2 | Invalid input, file error or invalid command |
 
-Use UTF-8 JSON objects with string leaves. Nested objects are supported.
+Use UTF-8 mappings with string keys and string leaves. Nested mappings are supported.
+The file extension selects YAML (`.yaml` or `.yml`) or TOML (`.toml`).
+Other paths are read as JSON. YAML accepts one document without aliases,
+merge keys or custom tags. Quote strings such as `"yes"`, dates and numbers
+in YAML to prevent implicit typing.
 Duplicate keys, arrays and non-string leaves are rejected. Missing or extra
 subtrees are reported once at their root.
 
 The checker compares occurrences of `{0}`, `{name}` and `{{user.name}}`
 regardless of order. It treats simple brace tokens as variables even when
-used literally. It does not parse ICU plurals, escaping rules, printf or HTML.
+used literally. The default matcher does not parse ICU plurals, escaping rules, printf or HTML.
 Locale-specific keys and repeated variables can be intentional. Review
 findings with a speaker of the language.
 
