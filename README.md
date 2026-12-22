@@ -7,6 +7,7 @@ From this directory, try the broken Turkish example and then the corrected one.
 
     python locale_check.py examples/en.json examples/broken.json
     python locale_check.py examples/en.json examples/tr.json --json
+    python locale_check.py examples/en.json examples/broken.json --under /cart
     python -m unittest -v
 
 The first command reports a missing {0} in /cart/label and a blank /cart/pay.
