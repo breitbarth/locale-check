@@ -42,3 +42,26 @@ jobs:
       - name: Ensure findings fail the action
         if: steps.broken.outcome != 'failure'
         run: exit 1
+      - name: Test the installed wheel outside the checkout
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          locale-check "$GITHUB_WORKSPACE/examples/en.json" "$GITHUB_WORKSPACE/examples/corrected.json"
+      - name: Install optional parsers
+        if: matrix.python != '3.10'
+        run: python -m pip install ".[all]"
+      - name: Verify optional parsers and examples
+        if: matrix.python != '3.10'
+        run: |
+          python -c "import yaml, icu_messageformat_parser"
+          python -m unittest -v
+      - name: Compare YAML and TOML with ICU and markup checks
+        if: matrix.python != '3.10'
+        uses: ./
+        with:
+          source: examples/rich/source.yaml
+          target: examples/rich/corrected.toml
+          html: 'true'
+          links: 'true'
+          icu: 'true'
+          allow-extra: 'true'

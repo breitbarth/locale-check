@@ -8,15 +8,15 @@ body:
   - type: textarea
     id: source
     attributes:
-      label: Source JSON
-      render: json
+      label: Source catalog (JSON, YAML or TOML)
+      render: text
     validations:
       required: true
   - type: textarea
     id: target
     attributes:
-      label: Target JSON
-      render: json
+      label: Target catalog (JSON, YAML or TOML)
+      render: text
     validations:
       required: true
   - type: textarea

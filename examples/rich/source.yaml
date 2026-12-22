@@ -1,0 +1,3 @@
+checkout:
+  cart: "{count, plural, one {One item} other {# items}}"
+  help: '<a href="https://example.org/help"><strong>Get help</strong></a>'

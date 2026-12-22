@@ -1,0 +1,6 @@
+{
+  "checkout": {
+    "cart": "{count, plural, one {One item}}",
+    "help": "<a href=\"https://example.org/\"><em>Support</em></a>"
+  }
+}

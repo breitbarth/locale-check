@@ -1,0 +1,3 @@
+[checkout]
+cart = "{count, plural, one {One product} other {# products}}"
+help = '<a href="https://example.org/help"><strong>Support</strong></a>'

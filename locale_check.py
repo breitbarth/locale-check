@@ -1,6 +1,7 @@
-"""Compare JSON translation keys and interpolation variables offline."""
+"""Check JSON, YAML and TOML translations offline."""
 import argparse
 from collections import Counter
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
@@ -23,8 +24,52 @@ def unique(pairs):
     return result
 
 
+def yaml_catalog(text):
+    try:
+        import yaml
+    except ImportError:
+        raise ValueError("YAML requires the yaml extra (pip install '.[yaml]')") from None
+
+    class CatalogLoader(yaml.SafeLoader):
+        def compose_node(self, parent, index):
+            if self.check_event(yaml.AliasEvent):
+                raise ValueError("YAML aliases are not supported")
+            return super().compose_node(parent, index)
+
+    def unpack(node):
+        if isinstance(node, yaml.ScalarNode) and node.tag == "tag:yaml.org,2002:str":
+            return node.value
+        if isinstance(node, yaml.MappingNode) and node.tag == "tag:yaml.org,2002:map":
+            fields = []
+            for key, value in node.value:
+                name = unpack(key)
+                if not isinstance(name, str):
+                    raise ValueError("expected a string key in YAML")
+                fields.append((name, unpack(value)))
+            return unique(fields)
+        raise ValueError("expected YAML mappings and strings (quote numbers and booleans)")
+
+    try:
+        return unpack(yaml.compose(text, Loader=CatalogLoader))
+    except yaml.YAMLError as error:
+        mark = getattr(error, "problem_mark", None)
+        location = f" at line {mark.line + 1}" if mark else ""
+        raise ValueError("invalid YAML" + location) from None
+
+
 def read(path):
-    data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+    text = path.read_text(encoding="utf-8-sig")
+    suffix = path.suffix.lower()
+    if suffix in (".yaml", ".yml"):
+        data = yaml_catalog(text)
+    elif suffix == ".toml":
+        try:
+            import tomllib
+        except ImportError:
+            raise ValueError("TOML requires Python 3.11 or newer") from None
+        data = tomllib.loads(text)
+    else:
+        data = json.loads(text, object_pairs_hook=unique)
 
     def validate(obj, pointer):
         if not isinstance(obj, dict):
@@ -40,7 +85,136 @@ def child(pointer, key):
     return pointer + "/" + key.replace("~", "~0").replace("/", "~1")
 
 
-def compare(source, target, pointer=""):
+class Fragment(HTMLParser):
+    """Compare explicit markup structure, without rendering or requesting URLs."""
+
+    VOID = set("area base br col embed hr img input link meta param source track wbr".split())
+    URL = re.compile(r"""https?://[^\s<>"']+""", re.I)
+
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.tags = Counter()
+        self.links = Counter()
+        self.malformed = False
+
+    def handle_starttag(self, tag, attrs):
+        self.tags[tuple(self.stack) + (tag,)] += 1
+        for key, value in attrs:
+            if key in ("href", "src"):
+                self.links[tag, key, value] += 1
+        if tag not in self.VOID:
+            self.stack.append(tag)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in self.VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if not self.stack or self.stack.pop() != tag:
+            self.malformed = True
+
+    def handle_data(self, data):
+        for link in self.URL.findall(data):
+            self.links["text", link.rstrip(".,!?;:")] += 1
+
+    @classmethod
+    def parse(cls, text):
+        fragment = cls()
+        fragment.feed(text)
+        fragment.close()
+        fragment.malformed |= bool(fragment.stack)
+        return fragment
+
+
+def icu_parser():
+    try:
+        from icu_messageformat_parser import parse
+    except ImportError:
+        raise ValueError("ICU requires Python 3.12+ and the icu extra (pip install '.[icu]')") from None
+    return parse
+
+
+def icu_signature(nodes):
+    """Track arguments per branch, allowing language-specific plural categories."""
+    parts = []
+    for node in nodes:
+        kind = node["type"]
+        if kind == 0:
+            continue
+        if kind == 7:
+            parts.append((kind,))
+            continue
+        if kind not in (5, 6):
+            parts.append((kind, node["value"]))
+            continue
+        choices = {}
+        for label, branch in node["options"].items():
+            if kind == 6 and not label.startswith("=") and label not in (
+                    "zero", "one", "two", "few", "many", "other"):
+                raise ValueError("unknown plural category")
+            choices[label] = icu_signature(branch["value"])
+        if "other" not in choices:
+            raise ValueError("missing other clause")
+        parts.append((kind, node["value"], node.get("pluralType"), node.get("offset"), choices))
+    return parts
+
+
+def icu_match(left, right):
+    def equivalent(a, b):
+        if a[0] not in (5, 6):
+            return a == b
+        if a[:-1] != b[:-1]:
+            return False
+        before, after = a[-1], b[-1]
+        for key in before.keys() ^ after.keys():
+            if a[0] == 5 or key.startswith("="):
+                return False
+        return all(icu_match(before.get(key, before["other"]), branch)
+                   for key, branch in after.items())
+
+    remaining = list(right)
+    for item in left:
+        for index, other in enumerate(remaining):
+            if equivalent(item, other):
+                remaining.pop(index)
+                break
+        else:
+            return False
+    return not remaining
+
+
+def review(before, after, path, *, html, links, icu):
+    if icu:
+        signatures = []
+        for side, message in (("source", before), ("target", after)):
+            try:
+                tree = icu(message, ignore_tag=True, requires_other_clause=True)
+                signatures.append(icu_signature(tree))
+            except ValueError:
+                yield dict(path=path, issue="icu-syntax", side=side)
+        if len(signatures) == 2 and not icu_match(*signatures):
+            yield dict(path=path, issue="icu-arguments")
+    else:
+        old, new = tokens(before), tokens(after)
+        if old != new:
+            yield dict(path=path, issue="placeholders",
+                       missing=sorted((old-new).elements()),
+                       unexpected=sorted((new-old).elements()))
+    if html or links:
+        left, right = Fragment.parse(before), Fragment.parse(after)
+        if html:
+            for side, fragment in (("source", left), ("target", right)):
+                if fragment.malformed:
+                    yield dict(path=path, issue="html-unbalanced", side=side)
+            if left.tags != right.tags:
+                yield dict(path=path, issue="html-tags")
+        if links and left.links != right.links:
+            yield dict(path=path, issue="links")
+
+
+def compare(source, target, pointer="", *, html=False, links=False, icu=None):
     for key in sorted(source.keys() | target.keys()):
         path = child(pointer, key)
         if key not in source:
@@ -50,15 +224,11 @@ def compare(source, target, pointer=""):
         elif type(source[key]) is not type(target[key]):
             yield dict(path=path, issue="type")
         elif isinstance(source[key], dict):
-            yield from compare(source[key], target[key], path)
+            yield from compare(source[key], target[key], path, html=html, links=links, icu=icu)
         elif source[key].strip() and not target[key].strip():
             yield dict(path=path, issue="blank")
         else:
-            before, after = tokens(source[key]), tokens(target[key])
-            if before != after:
-                yield dict(path=path, issue="placeholders",
-                           missing=sorted((before-after).elements()),
-                           unexpected=sorted((after-before).elements()))
+            yield from review(source[key], target[key], path, html=html, links=links, icu=icu)
 
 
 def validate_pointers(source, pointers):
@@ -108,6 +278,9 @@ def main(argv=None):
     parser.add_argument("--under", action="append", default=[], metavar="POINTER",
                         help="check this source JSON Pointer and report missing "
                              "or mistyped parents too (repeatable)")
+    parser.add_argument("--html", action="store_true", help="compare tag nesting and balance")
+    parser.add_argument("--links", action="store_true", help="compare href, src and HTTP(S) links")
+    parser.add_argument("--icu", action="store_true", help="parse ICU instead of simple brace tokens")
     args = parser.parse_args(argv)
     catalogs = []
     for path in (args.source, args.target):
@@ -121,16 +294,24 @@ def main(argv=None):
     except ValueError as error:
         print(f"{args.source}: {error}", file=sys.stderr)
         return 2
-    findings = [item for item in compare(*catalogs)
-                if under(item["path"], args.under)
-                and not (args.allow_extra and item["issue"] == "extra")]
+    try:
+        results = compare(*catalogs, html=args.html, links=args.links,
+                          icu=icu_parser() if args.icu else None)
+        findings = [item for item in results if under(item["path"], args.under)
+                    and not (args.allow_extra and item["issue"] == "extra")]
+    except (ValueError, RecursionError) as error:
+        print(str(error), file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps(findings, indent=2))
     else:
         for item in findings:
-            detail = ""
+            detail = f" ({item['side']})" if "side" in item else ""
             if item["issue"] == "placeholders":
                 detail = f" missing={item['missing']} unexpected={item['unexpected']}"
+            encoding = getattr(sys.stdout, "encoding", None)
+            if encoding:
+                detail = detail.encode(encoding, "backslashreplace").decode(encoding)
             print(item["issue"], terminal_path(item["path"]) + detail)
         print(f"{len(findings)} finding(s)")
     return int(bool(findings))

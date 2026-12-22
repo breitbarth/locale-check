@@ -1,17 +1,36 @@
-name: Check JSON translations
-description: Compare two JSON catalogs for missing keys, blank text and placeholder mismatches
+name: Locale Check for translations
+description: Check translation keys, placeholders, HTML, links and ICU arguments offline
+branding:
+  icon: globe
+  color: blue
 author: volkan-creator
 inputs:
   source:
-    description: Reference JSON file
+    description: Reference catalog
     required: true
   target:
-    description: Translated JSON file
+    description: Translated catalog
     required: true
   under:
     description: Optional source JSON Pointer to check
     required: false
     default: ''
+  html:
+    description: Check balanced tags and nesting
+    required: false
+    default: 'false'
+  links:
+    description: Compare links and image sources
+    required: false
+    default: 'false'
+  icu:
+    description: Use ICU parsing (requires icu-messageformat-parser)
+    required: false
+    default: 'false'
+  allow-extra:
+    description: Ignore keys unique to the translation
+    required: false
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -21,5 +40,22 @@ runs:
         SOURCE_PATH: ${{ inputs.source }}
         TARGET_PATH: ${{ inputs.target }}
         POINTER: ${{ inputs.under }}
+        CHECK_HTML: ${{ inputs.html }}
+        CHECK_LINKS: ${{ inputs.links }}
+        CHECK_ICU: ${{ inputs.icu }}
+        ALLOW_EXTRA: ${{ inputs.allow-extra }}
       run: |
-        python -I "$GITHUB_ACTION_PATH/locale_check.py" --under="$POINTER" -- "$SOURCE_PATH" "$TARGET_PATH"
+        set -eu
+        flags=("--under=$POINTER")
+        option() {
+          case "$1" in
+            true) flags+=("$2") ;;
+            false) ;;
+            *) echo "Expected true or false for $2" >&2; exit 2 ;;
+          esac
+        }
+        option "$CHECK_HTML" --html
+        option "$CHECK_LINKS" --links
+        option "$CHECK_ICU" --icu
+        option "$ALLOW_EXTRA" --allow-extra
+        python -I "$GITHUB_ACTION_PATH/locale_check.py" "${flags[@]}" -- "$SOURCE_PATH" "$TARGET_PATH"
