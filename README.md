@@ -30,3 +30,11 @@ keys and repeated variables can be intentional. Review findings with a speaker
 of the language. A clean report cannot establish translation accuracy.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for ways to help. MIT licensed.
+
+## Help improve Locale Check
+
+Browse [starter issues](https://github.com/volkan-creator/locale-check/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+or [all open tasks](https://github.com/volkan-creator/locale-check/issues).
+If the checker misreads a translation, share a minimal pair of anonymized
+JSON files and the output you expected. Contributions from translators
+and developers are welcome.
