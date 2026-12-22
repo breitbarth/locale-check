@@ -93,6 +93,28 @@ class Tests(unittest.TestCase):
             ("/checkout/summary", "placeholders"),
         ])
 
+    def test_terminal_paths_and_json(self):
+        key = "pay💳\ncafé\x1b\u0085"
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "source.json"
+            target = Path(folder) / "target.json"
+            source.write_text(json.dumps({key: "Pay"}), encoding="utf8")
+            target.write_text("{}", encoding="utf8")
+
+            def run(encoding, *args):
+                buffer = io.BytesIO()
+                with io.TextIOWrapper(buffer, encoding=encoding, newline="\n") as output:
+                    with contextlib.redirect_stdout(output):
+                        self.assertEqual(main([str(source), str(target), *args]), 1)
+                    output.flush()
+                    return buffer.getvalue().decode(encoding)
+
+            self.assertEqual(run("utf8"),
+                             'missing "/pay💳\\ncafé\\u001b\\u0085"\n1 finding(s)\n')
+            self.assertEqual(run("ascii"), f"missing {json.dumps('/' + key)}\n1 finding(s)\n")
+            self.assertEqual(json.loads(run("ascii", "--json")),
+                             [{"path": "/" + key, "issue": "missing"}])
+
     def test_cli(self):
         examples = Path(__file__).parent / "examples"
         for name, code in [("corrected", 0), ("broken", 1), ("absent", 2)]:
