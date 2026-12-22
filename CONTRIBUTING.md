@@ -1,6 +1,6 @@
 # Your first Locale Check contribution
 
-[Türkçe rehber](docs/katki.md) · [Ask a question](https://github.com/volkan-creator/locale-check/discussions/12)
+[Ask a question](https://github.com/volkan-creator/locale-check/discussions/12)
 
 ## Start with a failing example
 
@@ -12,7 +12,7 @@ On Windows you can substitute `py` for `python`.
     python locale_check.py examples/review/source.json examples/review/target.json
 
 The tests should pass. The second command intentionally exits 1 with five
-findings. Look for a Turkish key, two type mismatches, a missing placeholder
+findings. Look for a blank value, two type mismatches, a missing placeholder
 and an extra key. Add `--json` to inspect the output used by other tools.
 Add `--under /checkout` to omit the account mismatch.
 
@@ -24,7 +24,7 @@ you plan to test. These are starting points in the example above.
 
 | Problem | Where to start in locale_check.py | What to check |
 | --- | --- | --- |
-| [Readable paths](https://github.com/volkan-creator/locale-check/issues/1) | Terminal formatting in main | Can you read the key ödeme without losing escapes for newlines? |
+| [Readable paths](https://github.com/volkan-creator/locale-check/issues/1) | Terminal formatting in main | Can you read the key `pay💳` without losing escapes for newlines? |
 | [Type errors](https://github.com/volkan-creator/locale-check/issues/2) | The type branch in compare | The menu expects an object. The account expects a string. |
 | [Regional keys](https://github.com/volkan-creator/locale-check/issues/3) | Selection of findings in main | Can you ignore the bank key and still see the other four problems? |
 | [Summary counts](https://github.com/volkan-creator/locale-check/issues/4) | The summary in main | Do the two type mismatches count twice and drop to one under /checkout? |

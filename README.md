@@ -13,22 +13,22 @@ From that directory, run the intentionally broken sample.
 
     python locale_check.py examples/en.json examples/broken.json
 
-The Turkish label dropped the item count, and the payment button is blank.
+The cart label lost the item count, and the payment button is blank.
 
     placeholders "/cart/label" missing=['{0}'] unexpected=[]
     blank "/cart/pay"
     2 finding(s)
 
-Compare the corrected translation. The result is an empty JSON array.
+Compare the corrected catalog. The result is an empty JSON array.
 
-    python locale_check.py examples/en.json examples/tr.json --json
+    python locale_check.py examples/en.json examples/corrected.json --json
 
 ## Install the command
 
 In a virtual environment, run the following command from the source directory.
 
     python -m pip install .
-    locale-check examples/en.json examples/tr.json
+    locale-check examples/en.json examples/corrected.json
 
 Alternatively, install the wheel from the [release page](https://github.com/volkan-creator/locale-check/releases/latest)
 with pip. The standalone Python file works without installation.
@@ -54,16 +54,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: volkan-creator/locale-check@v0.2.0
+      - uses: volkan-creator/locale-check@v0.2.1
         with:
           source: locales/en.json
-          target: locales/tr.json
+          target: locales/target.json
 ```
 
 To check a single section, add `under: /cart` below `target` with the same
 indentation. The command line also accepts multiple sections.
 
-    locale-check en.json tr.json --under /cart --under /checkout --json
+    locale-check source.json target.json --under /cart --under /checkout --json
 
 Use JSON Pointer paths. Write `~1` for a literal slash and `~0` for a tilde.
 A pointer that is invalid or absent from the source exits 2. A missing
@@ -90,7 +90,7 @@ findings with a speaker of the language.
 
 ## Contribute
 
-[Try five translation errors in one example](CONTRIBUTING.md) · [Türkçe katkı rehberi](docs/katki.md) · [Ask a question](https://github.com/volkan-creator/locale-check/discussions/12)
+[Try five translation errors in one example](CONTRIBUTING.md) · [Ask a question](https://github.com/volkan-creator/locale-check/discussions/12)
 
 [Report a false positive](https://github.com/volkan-creator/locale-check/issues/new?template=translation-check.yml)
 with an invented example, or [choose a starter issue](https://github.com/volkan-creator/locale-check/issues?q=is%3Aopen+label%3A%22good+first+issue%22).

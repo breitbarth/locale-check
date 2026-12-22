@@ -38,7 +38,7 @@ class Tests(unittest.TestCase):
     def test_under(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "en.json"
-            target = Path(folder) / "tr.json"
+            target = Path(folder) / "target.json"
             source.write_text(json.dumps({
                 "cart": {"title": "Cart", "empty": "Empty"},
                 "cartoon": "Toon", "a/b": {"~key": "Hi"}, "leaf": "Leaf"}),
@@ -82,9 +82,20 @@ class Tests(unittest.TestCase):
                     self.assertEqual(json.loads(output.getvalue()),
                                      [{"path": "/cart", "issue": issue}])
 
+    def test_review_example(self):
+        folder = Path(__file__).parent / "examples" / "review"
+        findings = list(compare(read(folder / "source.json"), read(folder / "target.json")))
+        self.assertEqual([(item["path"], item["issue"]) for item in findings], [
+            ("/account", "type"),
+            ("/checkout/bank", "extra"),
+            ("/checkout/menu", "type"),
+            ("/checkout/pay💳", "blank"),
+            ("/checkout/summary", "placeholders"),
+        ])
+
     def test_cli(self):
         examples = Path(__file__).parent / "examples"
-        for name, code in [("tr", 0), ("broken", 1), ("absent", 2)]:
+        for name, code in [("corrected", 0), ("broken", 1), ("absent", 2)]:
             output = io.StringIO()
             with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(main([str(examples/"en.json"),

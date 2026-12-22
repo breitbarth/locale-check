@@ -25,12 +25,12 @@ jobs:
       - name: Check the installed command
         run: |
           python -m pip install .
-          locale-check examples/en.json examples/tr.json --json
+          locale-check examples/en.json examples/corrected.json --json
       - name: Verify a clean catalog with the local action
         uses: ./
         with:
           source: examples/en.json
-          target: examples/tr.json
+          target: examples/corrected.json
       - name: Test the action against a broken catalog
         id: broken
         continue-on-error: true

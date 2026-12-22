@@ -1,6 +1,6 @@
 {
   "checkout": {
-    "ödeme": "Pay",
+    "pay💳": "Pay",
     "menu": {"save": "Save"},
     "summary": "{count} items"
   },
