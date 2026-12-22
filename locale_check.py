@@ -83,6 +83,21 @@ def under(path, pointers):
         for pointer in pointers)
 
 
+def terminal_path(path):
+    """Quote a pointer without hiding printable characters the stream supports."""
+    quoted = json.dumps(path, ensure_ascii=False)
+    # JSON already escapes C0 controls, but leaves e.g. U+0085 and U+2028 raw.
+    if not quoted.isprintable():
+        quoted = "".join(c if c.isprintable() else json.dumps(c)[1:-1] for c in quoted)
+    encoding = getattr(sys.stdout, "encoding", None)
+    if encoding:
+        try:
+            quoted.encode(encoding)
+        except UnicodeEncodeError:
+            return json.dumps(path)
+    return quoted
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -113,7 +128,7 @@ def main(argv=None):
             detail = ""
             if item["issue"] == "placeholders":
                 detail = f" missing={item['missing']} unexpected={item['unexpected']}"
-            print(item["issue"], json.dumps(item["path"]) + detail)
+            print(item["issue"], terminal_path(item["path"]) + detail)
         print(f"{len(findings)} finding(s)")
     return int(bool(findings))
 

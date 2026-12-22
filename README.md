@@ -23,6 +23,11 @@ The cart label lost the item count, and the payment button is blank.
     blank "/cart/pay"
     2 finding(s)
 
+Text reports show readable paths such as "/checkout/ödeme💳" when the output
+encoding supports them. Control characters stay escaped so each finding fits
+on one line. If a path cannot be encoded, the report uses ASCII escapes for
+that path. The JSON report preserves the original key in either case.
+
 Compare the corrected catalog. The result is an empty JSON array.
 
     python locale_check.py examples/en.json examples/corrected.json --json
