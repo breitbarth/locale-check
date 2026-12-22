@@ -90,6 +90,8 @@ findings with a speaker of the language.
 
 ## Contribute
 
+[Try five translation errors in one example](CONTRIBUTING.md) · [Türkçe katkı rehberi](docs/katki.md) · [Ask a question](https://github.com/volkan-creator/locale-check/discussions/12)
+
 [Report a false positive](https://github.com/volkan-creator/locale-check/issues/new?template=translation-check.yml)
 with an invented example, or [choose a starter issue](https://github.com/volkan-creator/locale-check/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
 The [contributor guide](CONTRIBUTING.md) explains how to reproduce a bug

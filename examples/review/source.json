@@ -1,0 +1,8 @@
+{
+  "checkout": {
+    "ödeme": "Pay",
+    "menu": {"save": "Save"},
+    "summary": "{count} items"
+  },
+  "account": "My account"
+}

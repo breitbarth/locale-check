@@ -1,23 +1,50 @@
-# Contributing
+# Your first Locale Check contribution
 
-Start with a case you encountered in a real application. Search open issues
-and pull requests first. Describe the format, smallest original example,
-actual output and expected result. Remove secrets and personal information.
-Use invented sample strings when reproducing a problem from another project.
+[Türkçe rehber](docs/katki.md) · [Ask a question](https://github.com/volkan-creator/locale-check/discussions/12)
 
-## Useful areas to investigate
+## Start with a failing example
 
-- Literal braces in Python format strings can trigger false positives.
-  Propose an opt-in parser with tests for escaped braces and format specs.
-- Some Android projects export positional printf variables to JSON.
-  Compare reordered arguments and distinguish escaped percent signs.
-- Nested catalogs can overwhelm reviewers. Design filtering by JSON Pointer
-  prefix with tests for escaped keys and sibling paths.
-- Test the documented commands on another platform. If a step fails,
-  document a reproducible fix and the environment where it works.
+Fork the repository on GitHub, clone your fork and open the project folder.
+Use Python 3.10 or newer. The script and tests need only the standard library.
+On Windows you can substitute `py` for `python`.
 
-Discuss larger changes before implementation. Keep each PR focused on one
-problem, include regression tests, and run python -m unittest -v.
-Include before and after output and explain any behavior changes.
-Keep the default mode offline and dependency-free. Follow upstream contribution
-rules when reporting findings elsewhere. Never bulk-submit generated fixes.
+    python -m unittest -v
+    python locale_check.py examples/review/source.json examples/review/target.json
+
+The tests should pass. The second command intentionally exits 1 with five
+findings. Look for a Turkish key, two type mismatches, a missing placeholder
+and an extra key. Add `--json` to inspect the output used by other tools.
+Add `--under /checkout` to omit the account mismatch.
+
+## Pick a problem
+
+Check the [open starter tasks](https://github.com/volkan-creator/locale-check/labels/good%20first%20issue)
+for existing work before starting. Comment on the issue with the case
+you plan to test. These are starting points in the example above.
+
+| Problem | Where to start in locale_check.py | What to check |
+| --- | --- | --- |
+| [Readable paths](https://github.com/volkan-creator/locale-check/issues/1) | Terminal formatting in main | Can you read the key ödeme without losing escapes for newlines? |
+| [Type errors](https://github.com/volkan-creator/locale-check/issues/2) | The type branch in compare | The menu expects an object. The account expects a string. |
+| [Regional keys](https://github.com/volkan-creator/locale-check/issues/3) | Selection of findings in main | Can you ignore the bank key and still see the other four problems? |
+| [Summary counts](https://github.com/volkan-creator/locale-check/issues/4) | The summary in main | Do the two type mismatches count twice and drop to one under /checkout? |
+
+For a translation problem, [report a case](https://github.com/volkan-creator/locale-check/issues/new?template=translation-check.yml)
+using invented source and target strings. Include the framework, current
+output and expected result. Never paste private catalogs. For a new parser
+or a change to default behavior, discuss the design first.
+
+## Send a change
+
+1. Create a branch in your fork. Add a regression test to test_locale_check.py
+   and confirm it reproduces the problem before changing the code.
+2. Keep the CLI offline and dependency-free. Run `python -m unittest -v`
+   again. Document new options in README.md and verify both text and JSON.
+3. Open a pull request against main. Link the issue, include before and after
+   output, and describe any limitations. Keep unrelated formatting changes
+   out of the diff. Be ready to explain your design and respond to review.
+
+The [first community PR](https://github.com/volkan-creator/locale-check/pull/11)
+shows how a small test, a command example and a focused feature fit together.
+If you get stuck, share your command and the unexpected result in the
+[discussion](https://github.com/volkan-creator/locale-check/discussions/12).

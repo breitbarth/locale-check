@@ -1,0 +1,9 @@
+{
+  "checkout": {
+    "ödeme": "",
+    "menu": "Menü",
+    "summary": "Ürünler",
+    "bank": "Banka"
+  },
+  "account": {"profile": "Profil"}
+}
