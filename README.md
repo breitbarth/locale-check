@@ -175,7 +175,9 @@ Other paths are read as JSON. YAML accepts one document without aliases,
 merge keys or custom tags. Quote strings such as `"yes"`, dates and numbers
 in YAML to prevent implicit typing.
 Duplicate keys, arrays and non-string leaves are rejected. Missing or extra
-subtrees are reported once at their root.
+subtrees are reported once at their root. For duplicate JSON keys, the error
+includes the full JSON Pointer. For example, `{"menu":{"title":"a","title":"b"}}`
+reports `duplicate key '/menu/title'` and exits 2.
 
 The checker compares occurrences of `{0}`, `{name}` and `{{user.name}}`
 regardless of order. It treats simple brace tokens as variables even when
